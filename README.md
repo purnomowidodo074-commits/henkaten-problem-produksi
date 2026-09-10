@@ -6,6 +6,45 @@ Tiap divisi punya data problem, daftar line, dan daftar PIC perbaikan sendiri.
 **Peran:** admin bisa input/edit problem seperti operator, plus mengelola daftar
 line & PIC perbaikan divisinya dan membuat akun operator.
 
+### Alur singkat
+
+```mermaid
+flowchart TD
+    A("1 · Klik Login<br/>username + password admin") --> B("2 · Semua halaman tampil<br/>data divisimu saja")
+    B --> C("3 · Buka menu Pengaturan")
+    C --> D("Kelola Line dan PIC Perbaikan")
+    C --> E("Buat / hapus akun Operator")
+    D --> F("4 · Klik Keluar<br/>kembali ke divisi default")
+    E --> F
+    class A start
+    class F done
+    classDef start fill:#fed7aa,stroke:#c2410c
+    classDef done fill:#a7f3d0,stroke:#047857
+```
+
+### Siapa bisa apa
+
+Lapisan luar bisa semua yang ada di dalamnya.
+
+```mermaid
+flowchart TB
+    subgraph DEV["Developer"]
+        d1("Buat divisi<br/>Buat / hapus akun admin<br/>Pilih divisi default")
+        subgraph ADM["Admin divisi — kamu"]
+            a1("Kelola Line dan PIC<br/>Buat / hapus akun operator")
+            subgraph OPR["Operator"]
+                o1("Input dan edit data problem<br/>Dashboard · Input · Management Data")
+            end
+        end
+    end
+    style ADM fill:#fef3c7,stroke:#b45309,stroke-width:3px
+    style OPR fill:#a7f3d0,stroke:#047857
+    style DEV fill:#dbeafe,stroke:#1e40af
+```
+
+> Versi Excalidraw dari diagram ini ada di [`docs/admin-divisi.excalidraw`](docs/admin-divisi.excalidraw)
+> — buka di [excalidraw.com](https://excalidraw.com) untuk mengedit.
+
 ### Masuk
 
 1. Buka aplikasi, klik **Login** di kanan atas.
