@@ -1,3 +1,47 @@
+Sistem Informasi Henkaten & Problem Produksi — aplikasi multi-divisi (multi-tenant).
+Tiap divisi punya data problem, daftar line, dan daftar PIC perbaikan sendiri.
+
+## Panduan Admin Divisi
+
+**Peran:** admin bisa input/edit problem seperti operator, plus mengelola daftar
+line & PIC perbaikan divisinya dan membuat akun operator.
+
+### Masuk
+
+1. Buka aplikasi, klik **Login** di kanan atas.
+2. Masukkan username & password admin (dibuatkan oleh developer).
+3. Setelah masuk, semua halaman (Dashboard, Input, Management Data) otomatis
+   menampilkan data divisimu saja. Nama divisi terlihat di kanan atas.
+
+### Mengelola Line & PIC Perbaikan
+
+1. Klik ikon **⚙ (gear)** di kanan atas navbar.
+2. Di bagian **Line** dan **PIC Perbaikan**: ketik nama baru lalu **Tambah**, atau
+   klik **✕** pada chip untuk menghapus.
+3. Perubahan langsung dipakai di dropdown halaman Input & filter Management Data.
+
+> Menghapus line/PIC **tidak** mengubah data problem lama yang sudah memakainya —
+> hanya menghilangkannya dari pilihan berikutnya.
+
+### Membuat Akun Operator
+
+1. Di modal pengaturan (ikon ⚙), bagian **Akun Operator**.
+2. Isi **username** (unik, mis. `casting_op1`) dan **password** (min 6 karakter),
+   klik **Tambah**.
+3. Beri username & password itu ke operator. Mereka login lewat tombol **Login**.
+4. Hapus akun operator dengan tombol **✕** di daftar.
+
+### Keluar
+
+Klik **Keluar** di kanan atas. Tampilan kembali ke divisi default (tanpa login).
+
+### Hal yang TIDAK bisa admin lakukan
+
+Membuat divisi baru, membuat/menghapus akun admin, atau mengganti divisi default —
+itu wewenang developer.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
