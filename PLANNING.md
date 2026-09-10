@@ -1,9 +1,19 @@
 # Planning: Multi-tenant (per divisi)
 
-Status: langkah 1-8 selesai (2026-09-10). Sisa: langkah 9 (deploy + developer buat
-divisi & akun admin Casting). `next build` hijau; eslint punya warning gaya
-`react-hooks/set-state-in-effect` yang sudah ada di kode lama (pola `fetch()` di
-`useEffect`) — tidak memblokir build/deploy.
+Status: langkah 1-8 selesai & di-push ke main (2026-09-10). `next build` hijau.
+
+Langkah 9 (deploy) TERBLOKIR: GitHub secret `INSFORGE_USER_API_KEY` (uak_) expired/revoked,
+workflow gagal di step "Login to InsForge". Yang sudah beres:
+- kode di main (commit fdf47d5)
+- env deployment InsForge: SESSION_SECRET, DEVELOPER_USERNAME (dev-c35665), DEVELOPER_PASSWORD sudah di-set
+- migration + pembersihan data uji sudah jalan di DB live (DB InsForge cuma 1, dev=prod)
+
+Untuk lanjut: generate `uak_` baru di dashboard InsForge -> update GitHub secret
+`INSFORGE_USER_API_KEY` -> re-run workflow (atau `git commit --allow-empty` + push).
+Setelah live: login `/login` sebagai developer -> buat akun admin Casting.
+
+eslint: warning gaya `react-hooks/set-state-in-effect` yang sudah ada di kode lama
+(pola `fetch()` di `useEffect`) — tidak memblokir build/deploy.
 
 ## Latar belakang
 
