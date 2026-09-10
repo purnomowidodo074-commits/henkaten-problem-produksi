@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insforge } from "@/lib/insforge";
+import { getActiveDivisionId } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -9,7 +10,13 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get("status");
   const picPerbaikan = searchParams.get("picPerbaikan");
 
-  let query = insforge.database.from("problems").select("*").order("createdAt", { ascending: false });
+  const divisionId = await getActiveDivisionId();
+
+  let query = insforge.database
+    .from("problems")
+    .select("*")
+    .eq("divisionId", divisionId)
+    .order("createdAt", { ascending: false });
 
   if (line) query = query.eq("line", line);
   if (jenisProblem) query = query.eq("jenisProblem", jenisProblem);
@@ -42,8 +49,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Field wajib tidak lengkap" }, { status: 400 });
   }
 
+  const divisionId = await getActiveDivisionId();
+
   const { data, error } = await insforge.database.from("problems").insert([
     {
+      divisionId,
       date: date ? new Date(date).toISOString() : new Date().toISOString(),
       line,
       jenisProblem,

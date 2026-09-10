@@ -4,13 +4,16 @@ import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import MonthlyChart from "@/components/MonthlyChart";
 import ProblemTable from "@/components/ProblemTable";
+import { getActiveDivisionId } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 async function getData() {
+  const divisionId = await getActiveDivisionId();
   const { data: allProblems } = await insforge.database
     .from("problems")
     .select("*")
+    .eq("divisionId", divisionId)
     .order("createdAt", { ascending: false });
 
   const problems = allProblems ?? [];

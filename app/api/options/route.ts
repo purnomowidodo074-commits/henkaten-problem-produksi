@@ -1,19 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insforge } from "@/lib/insforge";
-
-function isAuthorized(username: string, password: string) {
-  return (
-    username === process.env.ADMIN_USERNAME &&
-    password === process.env.ADMIN_PASSWORD
-  );
-}
-
-function unauthorized() {
-  return NextResponse.json({ error: "Username atau password salah" }, { status: 401 });
-}
+import { getActiveDivisionId, requireRole } from "@/lib/auth";
 
 export async function GET() {
-  const { data, error } = await insforge.database.from("settings_options").select("*").order("id", { ascending: true });
+  const divisionId = await getActiveDivisionId();
+  const { data, error } = await insforge.database
+    .from("settings_options")
+    .select("*")
+    .eq("divisionId", divisionId)
+    .order("id", { ascending: true });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const rows = data ?? [];
@@ -24,40 +19,51 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { username, password, type, value } = body;
+  const session = await requireRole("admin");
+  if (!session || session.divisionId == null) {
+    return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
+  }
+  const divisionId = session.divisionId;
 
-  if (!isAuthorized(username, password)) return unauthorized();
+  const { type, value } = await req.json().catch(() => ({}));
   if (type !== "line" && type !== "pic") {
     return NextResponse.json({ error: "Tipe tidak valid" }, { status: 400 });
   }
-
   const trimmed = typeof value === "string" ? value.trim() : "";
   if (!trimmed) return NextResponse.json({ error: "Nilai tidak boleh kosong" }, { status: 400 });
 
   const { data: existing } = await insforge.database
     .from("settings_options")
     .select("id")
+    .eq("divisionId", divisionId)
     .eq("type", type)
     .eq("value", trimmed);
   if (existing && existing.length > 0) {
     return NextResponse.json({ error: "Nilai sudah ada" }, { status: 409 });
   }
 
-  const { data, error } = await insforge.database.from("settings_options").insert([{ type, value: trimmed }]);
+  const { data, error } = await insforge.database
+    .from("settings_options")
+    .insert([{ divisionId, type, value: trimmed }]);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json(data?.[0] ?? data, { status: 201 });
 }
 
 export async function DELETE(req: NextRequest) {
-  const body = await req.json();
-  const { username, password, id } = body;
+  const session = await requireRole("admin");
+  if (!session || session.divisionId == null) {
+    return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
+  }
 
-  if (!isAuthorized(username, password)) return unauthorized();
+  const { id } = await req.json().catch(() => ({}));
   if (!id) return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
 
-  const { error } = await insforge.database.from("settings_options").delete().eq("id", Number(id));
+  const { error } = await insforge.database
+    .from("settings_options")
+    .delete()
+    .eq("id", Number(id))
+    .eq("divisionId", session.divisionId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ ok: true });
