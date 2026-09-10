@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import SettingsModal from "@/components/SettingsModal";
 
 const navLinks = [
@@ -11,11 +11,37 @@ const navLinks = [
   { href: "/data", label: "Management Data" },
 ];
 
+interface Me {
+  authenticated: boolean;
+  username: string | null;
+  role: "operator" | "admin" | "developer" | null;
+  divisionName: string | null;
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   const [logoError, setLogoError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
+
+  const loadMe = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me");
+      setMe(await res.json());
+    } catch {
+      setMe(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMe();
+  }, [loadMe, pathname]);
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/";
+  }
 
   return (
     <header className="shadow-sm">
@@ -64,8 +90,37 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* Kanan: hamburger (mobile) + Setting (login) */}
+            {/* Kanan: konteks divisi + hamburger (mobile) + Setting */}
             <div className="ml-auto flex items-center gap-1">
+              {me && (
+                <div className="flex items-center gap-2 mr-1">
+                  {me.role === "developer" ? (
+                    <Link href="/dev" className="text-xs font-medium text-red-600 hover:underline">
+                      Developer
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-gray-500 hidden sm:inline">
+                      {me.divisionName}
+                      {me.username ? ` · ${me.username}` : ""}
+                    </span>
+                  )}
+                  {me.authenticated ? (
+                    <button
+                      onClick={logout}
+                      className="text-xs font-medium text-gray-500 hover:text-gray-900 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                    >
+                      Keluar
+                    </button>
+                  ) : (
+                    <Link
+                      href="/login"
+                      className="text-xs font-medium text-gray-600 hover:text-gray-900 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                    >
+                      Login
+                    </Link>
+                  )}
+                </div>
+              )}
               <button
                 className="md:hidden p-2 rounded text-gray-600 hover:bg-gray-100 focus:outline-none"
                 onClick={() => setMenuOpen((v) => !v)}
