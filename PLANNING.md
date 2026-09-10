@@ -1,6 +1,9 @@
 # Planning: Multi-tenant (per divisi)
 
-Status: disepakati 2026-09-10. Belum diimplementasikan.
+Status: langkah 1-8 selesai (2026-09-10). Sisa: langkah 9 (deploy + developer buat
+divisi & akun admin Casting). `next build` hijau; eslint punya warning gaya
+`react-hooks/set-state-in-effect` yang sudah ada di kode lama (pola `fetch()` di
+`useEffect`) — tidak memblokir build/deploy.
 
 ## Latar belakang
 

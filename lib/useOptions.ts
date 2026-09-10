@@ -2,17 +2,14 @@
 
 import { useState, useEffect, useCallback } from "react";
 
-export const DEFAULT_LINES = ["Mel-Pour-Analys", "Moulding", "RCS", "Core Making", "Finishing", "Maintenance", "Die Press"];
-export const DEFAULT_PICS = ["Maintenance", "Engser", "Kaizen", "Produksi"];
-
 interface OptionRow {
   id: number;
   value: string;
 }
 
 export function useOptions() {
-  const [lines, setLines] = useState<string[]>(DEFAULT_LINES);
-  const [pics, setPics] = useState<string[]>(DEFAULT_PICS);
+  const [lines, setLines] = useState<string[]>([]);
+  const [pics, setPics] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
@@ -24,7 +21,7 @@ export function useOptions() {
         if (Array.isArray(data.pics)) setPics(data.pics.map((o: OptionRow) => o.value));
       }
     } catch {
-      // abaikan, gunakan default
+      // abaikan — biarkan daftar kosong
     } finally {
       setLoading(false);
     }
