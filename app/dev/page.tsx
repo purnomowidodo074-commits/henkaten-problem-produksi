@@ -199,7 +199,7 @@ export default function DevPage() {
         <div className="flex gap-2">
           <input
             className={inputCls}
-            placeholder="Nama divisi (mis. Moulding)"
+            placeholder="Nama divisi (mis. Stamping)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addDivision()}
