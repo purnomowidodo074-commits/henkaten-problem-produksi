@@ -1,16 +1,21 @@
 # Planning: Multi-tenant (per divisi)
 
-Status: langkah 1-8 selesai & di-push ke main (2026-09-10). `next build` hijau.
+Status: SELESAI & LIVE (2026-09-10). https://4r592pqi.insforge.site
 
-Langkah 9 (deploy) TERBLOKIR: GitHub secret `INSFORGE_USER_API_KEY` (uak_) expired/revoked,
-workflow gagal di step "Login to InsForge". Yang sudah beres:
-- kode di main (commit fdf47d5)
-- env deployment InsForge: SESSION_SECRET, DEVELOPER_USERNAME (dev-c35665), DEVELOPER_PASSWORD sudah di-set
-- migration + pembersihan data uji sudah jalan di DB live (DB InsForge cuma 1, dev=prod)
+Deploy dilakukan manual via `npx @insforge/cli deployments deploy .` (CLI di-login
+ulang pakai `login --device`). GitHub Action masih gagal karena secret
+`INSFORGE_USER_API_KEY` (uak_) expired — untuk deploy via push nanti: generate uak_
+baru di dashboard InsForge -> `gh secret set INSFORGE_USER_API_KEY`.
 
-Untuk lanjut: generate `uak_` baru di dashboard InsForge -> update GitHub secret
-`INSFORGE_USER_API_KEY` -> re-run workflow (atau `git commit --allow-empty` + push).
-Setelah live: login `/login` sebagai developer -> buat akun admin Casting.
+Sudah beres:
+- kode di main; deploy live & terverifikasi (anon lihat Casting/215, /dev gated, login developer OK)
+- env deployment: SESSION_SECRET, DEVELOPER_USERNAME, DEVELOPER_PASSWORD
+- migration + pembersihan data uji di DB live (DB InsForge cuma 1, dev=prod)
+
+Sisa (dikerjakan pemilik app):
+- ganti DEVELOPER_USERNAME/PASSWORD agar mudah diingat (`deployments env set` lalu
+  `deployments deploy .` ulang — env var kepakai saat deploy)
+- login `/login` sebagai developer -> panel `/dev` -> buat divisi + akun admin Casting
 
 eslint: warning gaya `react-hooks/set-state-in-effect` yang sudah ada di kode lama
 (pola `fetch()` di `useEffect`) — tidak memblokir build/deploy.
