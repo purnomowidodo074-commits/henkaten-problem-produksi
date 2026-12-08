@@ -272,7 +272,7 @@ function DataPageContent() {
             Tidak ada data yang sesuai filter
           </div>
         ) : (
-          <div className="overflow-auto max-h-[calc(100vh-320px)]">
+          <div className="overflow-auto max-h-[calc(100vh-100px)]">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 sticky top-0 z-10">
                 <tr>
