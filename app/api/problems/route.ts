@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { insforge } from "@/lib/insforge";
+import { sql } from "@/lib/db";
 import { getActiveDivisionId } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -12,28 +12,31 @@ export async function GET(req: NextRequest) {
 
   const divisionId = await getActiveDivisionId();
 
-  let query = insforge.database
-    .from("problems")
-    .select("*")
-    .eq("divisionId", divisionId)
-    .order("createdAt", { ascending: false });
+  // Column names are fixed literals below; only values go through params.
+  const where: string[] = [];
+  const params: unknown[] = [];
+  const add = (col: string, value: unknown, op = "=") => {
+    params.push(value);
+    where.push(`"${col}" ${op} $${params.length}`);
+  };
 
-  if (line) query = query.eq("line", line);
-  if (jenisProblem) query = query.eq("jenisProblem", jenisProblem);
-  if (status) query = query.eq("status", status);
-  if (picPerbaikan) query = query.eq("picPerbaikan", picPerbaikan);
+  add("divisionId", divisionId);
+  if (line) add("line", line);
+  if (jenisProblem) add("jenisProblem", jenisProblem);
+  if (status) add("status", status);
+  if (picPerbaikan) add("picPerbaikan", picPerbaikan);
   if (month) {
     const [year, m] = month.split("-").map(Number);
-    const start = new Date(year, m - 1, 1).toISOString();
-    const end = new Date(year, m, 1).toISOString();
-    query = query.gte("date", start).lt("date", end);
+    add("date", new Date(year, m - 1, 1).toISOString(), ">=");
+    add("date", new Date(year, m, 1).toISOString(), "<");
   }
 
-  const { data, error } = await query;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const data = await sql.query(
+    `SELECT * FROM problems WHERE ${where.join(" AND ")} ORDER BY "createdAt" DESC`,
+    params,
+  );
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mapped = (data ?? []).map((row: any) => ({
+  const mapped = data.map((row) => ({
     ...row,
     rencanaPerbaikan: row.rencanaperbaikan ?? "",
   }));
@@ -50,22 +53,15 @@ export async function POST(req: NextRequest) {
   }
 
   const divisionId = await getActiveDivisionId();
+  const when = date ? new Date(date).toISOString() : new Date().toISOString();
 
-  const { data, error } = await insforge.database.from("problems").insert([
-    {
-      divisionId,
-      date: date ? new Date(date).toISOString() : new Date().toISOString(),
-      line,
-      jenisProblem,
-      problem,
-      namaMesin,
-      penemuProblem,
-      picPerbaikan: picPerbaikan ?? "",
-      picName: picName ?? "",
-    },
-  ]);
+  const [row] = await sql`
+    INSERT INTO problems
+      ("divisionId", date, line, "jenisProblem", problem, "namaMesin", "penemuProblem", "picPerbaikan", "picName")
+    VALUES
+      (${divisionId}, ${when}, ${line}, ${jenisProblem}, ${problem}, ${namaMesin}, ${penemuProblem},
+       ${picPerbaikan ?? ""}, ${picName ?? ""})
+    RETURNING *`;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  return NextResponse.json(data?.[0] ?? data, { status: 201 });
+  return NextResponse.json(row, { status: 201 });
 }

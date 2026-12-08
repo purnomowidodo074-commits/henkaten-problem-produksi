@@ -67,3 +67,5 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 PANDUAN_DEPLOY.md
+.vercel
+.env*

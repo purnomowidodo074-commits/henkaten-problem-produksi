@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { insforge } from "@/lib/insforge";
+import { sql } from "@/lib/db";
 import { verifyPassword, createToken, cookieName, cookieOptions, type Role } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -18,13 +18,7 @@ export async function POST(req: NextRequest) {
   ) {
     session = { uid: 0, username, role: "developer", divisionId: null };
   } else {
-    const { data } = await insforge.database
-      .from("app_users")
-      .select("*")
-      .eq("username", username)
-      .limit(1);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const user = (data ?? [])[0] as any;
+    const [user] = await sql`SELECT * FROM app_users WHERE username = ${username} LIMIT 1`;
     if (user && verifyPassword(password, user.passwordHash)) {
       session = { uid: user.id, username: user.username, role: user.role, divisionId: user.divisionId };
     }

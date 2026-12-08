@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { insforge } from "@/lib/insforge";
+import type { ComponentProps } from "react";
+import { sql } from "@/lib/db";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import MonthlyChart from "@/components/MonthlyChart";
@@ -10,13 +11,8 @@ export const dynamic = "force-dynamic";
 
 async function getData() {
   const divisionId = await getActiveDivisionId();
-  const { data: allProblems } = await insforge.database
-    .from("problems")
-    .select("*")
-    .eq("divisionId", divisionId)
-    .order("createdAt", { ascending: false });
-
-  const problems = allProblems ?? [];
+  const problems = await sql`
+    SELECT * FROM problems WHERE "divisionId" = ${divisionId} ORDER BY "createdAt" DESC`;
   const now = new Date();
   const currentYear = now.getFullYear();
 
@@ -145,7 +141,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* All Problems with month filter */}
-      <ProblemTable problems={allProblems} />
+      <ProblemTable problems={allProblems as ComponentProps<typeof ProblemTable>["problems"]} />
     </div>
   );
 }

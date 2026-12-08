@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { insforge } from "@/lib/insforge";
+import { sql } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 
 function slugify(name: string): string {
@@ -14,12 +14,8 @@ export async function GET() {
   if (!(await requireRole("developer"))) {
     return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
   }
-  const { data, error } = await insforge.database
-    .from("divisions")
-    .select("*")
-    .order("id", { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json(data ?? []);
+  const data = await sql`SELECT * FROM divisions ORDER BY id ASC`;
+  return NextResponse.json(data);
 }
 
 export async function POST(req: NextRequest) {
@@ -33,18 +29,12 @@ export async function POST(req: NextRequest) {
   const slug = slugify(trimmed);
   if (!slug) return NextResponse.json({ error: "Nama divisi tidak valid" }, { status: 400 });
 
-  const { data: existing } = await insforge.database
-    .from("divisions")
-    .select("id")
-    .eq("slug", slug);
-  if (existing && existing.length > 0) {
+  const existing = await sql`SELECT id FROM divisions WHERE slug = ${slug}`;
+  if (existing.length > 0) {
     return NextResponse.json({ error: "Divisi dengan nama serupa sudah ada" }, { status: 409 });
   }
 
-  const { error } = await insforge.database
-    .from("divisions")
-    .insert([{ name: trimmed, slug, isDefault: false }]);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await sql`INSERT INTO divisions (name, slug, "isDefault") VALUES (${trimmed}, ${slug}, false)`;
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }

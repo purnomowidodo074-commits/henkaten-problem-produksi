@@ -1,7 +1,7 @@
 import { createHmac, scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { insforge } from "@/lib/insforge";
+import { sql } from "@/lib/db";
 
 export type Role = "operator" | "admin" | "developer";
 
@@ -102,14 +102,9 @@ export async function requireRole(...roles: Role[]): Promise<Session | null> {
 // ── active division ──────────────────────────────────────────────────────────
 
 const getDefaultDivisionId = cache(async (): Promise<number> => {
-  const { data } = await insforge.database
-    .from("divisions")
-    .select("id")
-    .eq("isDefault", true)
-    .limit(1);
-  const id = data?.[0]?.id;
-  if (!id) throw new Error("Tidak ada divisi default");
-  return id as number;
+  const [row] = await sql`SELECT id FROM divisions WHERE "isDefault" LIMIT 1`;
+  if (!row) throw new Error("Tidak ada divisi default");
+  return row.id as number;
 });
 
 /** Division the current request operates on: the session's, or the default division for anonymous visitors. */
